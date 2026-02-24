@@ -1,0 +1,225 @@
+/* ===== Base Styles ===== */
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+a, .btn-link {
+    color: #006bb7;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+/* ===== Layout Styles ===== */
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* ===== Document Processor Styles (from Home.razor) ===== */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.upload-area {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: #0d6efd;
+    background: #e7f1ff;
+}
+
+.alert-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.card {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+.shadow {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.table {
+    margin-bottom: 0;
+    font-size: clamp(0.875rem, 2vw, 1.25rem);
+}
+
+.table thead th {
+    border-bottom: 2px solid #dee2e6;
+    padding: clamp(0.5rem, 2vw, 1rem);
+    font-weight: 600;
+}
+
+.table tbody td {
+    padding: clamp(0.5rem, 2vw, 1rem);
+    vertical-align: middle;
+}
+
+.summary-cell {
+    max-width: clamp(150px, 30vw, 400px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.action-cell {
+    white-space: nowrap;
+    width: clamp(80px, 15vw, 120px);
+}
+
+.db-info-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    font-size: 0.9rem;
+    color: #495057;
+    z-index: 1000;
+}
+
+.welcome-note {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+    backdrop-filter: blur(10px);
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 300;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    display: inline-block;
+}
+
+.upload-icon {
+    font-size: 4rem;
+    color: #0d6efd;
+    display: block;
+    line-height: 1;
+}
+
+.file-icon {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.action-icon {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    line-height: 1;
+}
+
+.footer-icon {
+    font-size: 1.3rem;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.status-badge-icon {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    line-height: 1;
+}
+
+.db-banner {
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 500;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    animation: slideDown 0.5s ease-out;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.db-banner-postgres {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.db-banner-sql {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+    backdrop-filter: blur(10px);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.db-banner-text {
+    display: inline-flex;
+    align-items: center;
+}
+
+.db-logo {
+    height: clamp(40px, 8vw, 60px);
+    width: auto;
+    object-fit: contain;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640.98px) {
+    .top-row {
+        justify-content: space-between;
+    }
+
+    .top-row a, .top-row .btn-link {
+        margin-left: 0;
+    }
+}
+
+@media (min-width: 641px) {
+    .page {
+        flex-direction: row;
+    }
+}

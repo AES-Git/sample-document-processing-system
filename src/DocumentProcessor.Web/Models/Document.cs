@@ -1,18 +1,47 @@
-namespace DocumentProcessor.Web.Models;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-public enum DocumentStatus { Pending, Processing, Processed, Failed }
-
-public class Document
+namespace DocumentProcessor.Web.Models
 {
-    public Guid Id { get; set; }
-    public string FileName { get; set; } = string.Empty;
-    public string OriginalFileName { get; set; } = string.Empty;
-    public string FileExtension { get; set; } = string.Empty;
-    public long FileSize { get; set; }
-    public string ContentType { get; set; } = string.Empty;
-    public string StoragePath { get; set; } = string.Empty;
-    public DocumentStatus Status { get; set; }
-    public string? Summary { get; set; }
-    public string UploadedBy { get; set; } = string.Empty;
-    public bool IsDeleted { get; set; }
+    public enum DocumentStatus { Pending, Processing, Processed, Failed }
+
+    [Table("Documents")]
+    public class Document
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        [Required]
+        [StringLength(500)]
+        public string FileName { get; set; }
+
+        [Required]
+        [StringLength(500)]
+        public string OriginalFileName { get; set; }
+
+        [Required]
+        [StringLength(50)]
+        public string FileExtension { get; set; }
+
+        public long FileSize { get; set; }
+
+        [Required]
+        [StringLength(200)]
+        public string ContentType { get; set; }
+
+        [Required]
+        [StringLength(1000)]
+        public string StoragePath { get; set; }
+
+        public DocumentStatus Status { get; set; }
+
+        public string Summary { get; set; }
+
+        [Required]
+        [StringLength(200)]
+        public string UploadedBy { get; set; }
+
+        public bool IsDeleted { get; set; }
+    }
 }

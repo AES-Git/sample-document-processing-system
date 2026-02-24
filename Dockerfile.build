@@ -1,0 +1,49 @@
+##############################################
+# Stage 1: Build with .NET SDK
+##############################################
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+
+WORKDIR /build
+COPY src/DocumentProcessor.Web/ src/DocumentProcessor.Web/
+
+# Use SDK-style csproj for cross-platform compilation
+COPY src/DocumentProcessor.Web/DocumentProcessor.Web.build.csproj src/DocumentProcessor.Web/DocumentProcessor.Web.csproj
+
+RUN dotnet restore src/DocumentProcessor.Web/DocumentProcessor.Web.csproj
+RUN dotnet publish src/DocumentProcessor.Web/DocumentProcessor.Web.csproj -c Debug -o /app --no-restore
+
+##############################################
+# Stage 2: Run with Mono + XSP4
+##############################################
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install Mono + XSP4 from mono-project repos
+RUN apt-get update && \
+    apt-get install -y gnupg ca-certificates curl && \
+    curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF" | gpg --dearmor -o /usr/share/keyrings/mono-official-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/mono-official-archive-keyring.gpg] https://download.mono-project.com/repo/ubuntu stable-focal main" > /etc/apt/sources.list.d/mono-official-stable.list && \
+    apt-get update && \
+    apt-get install -y mono-complete mono-xsp4 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy compiled output from build stage
+COPY --from=build /app/ ./bin/
+
+# Copy views, content, scripts, configs from source
+COPY src/DocumentProcessor.Web/Views/ ./Views/
+COPY src/DocumentProcessor.Web/Content/ ./Content/
+COPY src/DocumentProcessor.Web/Scripts/ ./Scripts/
+COPY src/DocumentProcessor.Web/Web.config ./Web.config
+COPY src/DocumentProcessor.Web/Global.asax ./Global.asax
+
+# Create uploads directory
+RUN mkdir -p /app/uploads
+
+EXPOSE 8080
+
+# Run with XSP4 web server
+CMD ["xsp4", "--port", "8080", "--address", "0.0.0.0", "--verbose"]

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>DocumentProcessor.Web</RootNamespace>
+    <AssemblyName>DocumentProcessor.Web</AssemblyName>
+    <LangVersion>7.3</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reference assemblies for cross-platform net48 build -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" />
+
+    <!-- ASP.NET MVC 5 -->
+    <PackageReference Include="Microsoft.AspNet.Mvc" Version="5.2.9" />
+    <PackageReference Include="Microsoft.AspNet.Razor" Version="3.2.9" />
+    <PackageReference Include="Microsoft.AspNet.WebPages" Version="3.2.9" />
+
+    <!-- Entity Framework 6 -->
+    <PackageReference Include="EntityFramework" Version="6.5.1" />
+
+    <!-- AWS SDK -->
+    <PackageReference Include="AWSSDK.BedrockRuntime" Version="3.7.401" />
+    <PackageReference Include="AWSSDK.Core" Version="3.7.401.1" />
+    <PackageReference Include="AWSSDK.S3" Version="3.7.402.10" />
+    <PackageReference Include="AWSSDK.SecretsManager" Version="3.7.400" />
+
+    <!-- JSON / Document processing -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="PdfPig" Version="0.1.11" />
+    <PackageReference Include="CsvHelper" Version="33.1.0" />
+  </ItemGroup>
+
+  <!-- System.Web references needed for ASP.NET MVC -->
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+
+</Project>

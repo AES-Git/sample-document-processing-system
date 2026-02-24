@@ -1,0 +1,81 @@
+@model DocumentProcessor.Web.Models.Document
+@using DocumentProcessor.Web.Services
+@{
+    ViewBag.Title = "Document Details";
+    var dbInfo = ViewBag.DbInfo as DatabaseInfoService ?? new DatabaseInfoService();
+}
+
+<div class="container-fluid mt-4 px-4 pb-5">
+    <h1 class="mb-2 text-white">Document Details</h1>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title">@Model.FileName</h5>
+
+                    <table class="table">
+                        <tr>
+                            <th style="width: 200px;">File Name</th>
+                            <td>@Model.OriginalFileName</td>
+                        </tr>
+                        <tr>
+                            <th>Extension</th>
+                            <td>@Model.FileExtension</td>
+                        </tr>
+                        <tr>
+                            <th>Size</th>
+                            <td>@GetFileSize(Model.FileSize)</td>
+                        </tr>
+                        <tr>
+                            <th>Content Type</th>
+                            <td>@Model.ContentType</td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>@Model.Status</td>
+                        </tr>
+                        <tr>
+                            <th>Uploaded By</th>
+                            <td>@Model.UploadedBy</td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.Summary))
+                        {
+                            <tr>
+                                <th>Summary</th>
+                                <td>@Model.Summary</td>
+                            </tr>
+                        }
+                    </table>
+
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Documents
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="db-info-footer">
+    <div class="container-fluid px-4">
+        <div class="d-flex justify-content-center align-items-center gap-4">
+            <span><i class="bi bi-database-fill-check me-2 footer-icon"></i><strong>@dbInfo.DatabaseType</strong></span>
+            <span class="text-muted">|</span>
+            <span><i class="bi bi-shield-lock-fill me-2 footer-icon"></i>@dbInfo.SecretName</span>
+            <span class="text-muted">|</span>
+            <span><i class="bi bi-hdd-network-fill me-2 footer-icon"></i>@dbInfo.HostAddress</span>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public static string GetFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double size = bytes;
+        int order = 0;
+        while (size >= 1024 && order < 3) { order++; size /= 1024; }
+        return string.Format("{0:0.##} {1}", size, sizes[order]);
+    }
+}

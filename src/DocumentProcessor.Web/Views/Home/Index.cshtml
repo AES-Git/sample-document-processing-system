@@ -1,0 +1,227 @@
+@using DocumentProcessor.Web.Models
+@using DocumentProcessor.Web.Services
+@using DocumentProcessor.Web.Controllers
+@{
+    ViewBag.Title = "Document Processor";
+    var documents = ViewBag.Documents as List<Document> ?? new List<Document>();
+    var errorMessage = ViewBag.ErrorMessage as string;
+    var dbInfo = ViewBag.DbInfo as DatabaseInfoService ?? new DatabaseInfoService();
+    var messages = TempData["Messages"] as List<UploadMessage> ?? new List<UploadMessage>();
+}
+
+<div class="container-fluid mt-4 px-4 pb-5">
+    <h1 class="mb-2 text-white">Document Processor</h1>
+    <div class="welcome-note mb-3">
+        <i class="bi bi-stars me-2"></i>Upload a doc and I will summarize it for you
+    </div>
+
+    @if (dbInfo.DatabaseType.Contains("PostgreSQL"))
+    {
+        <div class="db-banner db-banner-postgres mb-4">
+            <img src="https://cdn.worldvectorlogo.com/logos/postgresql.svg" alt="PostgreSQL" class="db-logo me-3" />
+            <span class="db-banner-text">
+                <i class="bi bi-rocket-takeoff-fill me-2"></i>YOU DID IT !!! I am running on Amazon Aurora PostgreSQL!!!
+            </span>
+        </div>
+    }
+    else
+    {
+        <div class="db-banner db-banner-sql mb-4">
+            <img src="https://cdn.worldvectorlogo.com/logos/microsoft-sql-server-1.svg" alt="SQL Server" class="db-logo me-3" />
+            <span class="db-banner-text">
+                <i class="bi bi-database-fill me-2"></i>I am running on SQL Server...
+            </span>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Documents</h5>
+
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger">@errorMessage</div>
+                    }
+                    else if (!documents.Any())
+                    {
+                        <p class="text-muted text-center fs-5">No documents yet</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>File</th>
+                                        <th>Status</th>
+                                        <th>Summary</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var doc in documents)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <i class="bi @GetFileIcon(doc.FileExtension) me-2 file-icon"></i>@doc.FileName
+                                            </td>
+                                            <td>
+                                                @Html.Raw(GetStatusBadge(doc.Status))
+                                            </td>
+                                            <td class="summary-cell">@(doc.Summary ?? "-")</td>
+                                            <td class="action-cell">
+                                                <a href="@Url.Action("Index", "Home")" class="btn btn-link"><i class="bi bi-arrow-clockwise action-icon"></i></a>
+                                                @if (!string.IsNullOrEmpty(doc.Summary))
+                                                {
+                                                    <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#summaryModal-@doc.Id.ToString("N")">
+                                                        <i class="bi bi-eye-fill action-icon"></i>
+                                                    </button>
+                                                }
+                                                <button type="button" class="btn btn-link text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal-@doc.Id.ToString("N")">
+                                                    <i class="bi bi-trash3-fill action-icon"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Upload Documents</h5>
+
+                    @foreach (var msg in messages)
+                    {
+                        <div class="alert alert-@msg.Type alert-sm mt-2 py-1 mb-3">
+                            <small>@msg.Text</small>
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("Upload", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="upload-area">
+                            <div class="text-center p-2">
+                                <i class="bi bi-cloud-arrow-up-fill" style="font-size: 3rem; color: #0d6efd; display: block; line-height: 1;"></i>
+                                <p class="mt-2 mb-1">Choose files to upload</p>
+                                <p class="small text-muted mb-1">Suggested: <code>C:\MAM319\DPS\docs</code></p>
+                                <div class="mt-2">
+                                    <input type="file" name="files" id="fileInput" multiple
+                                           accept=".pdf,.doc,.docx,.txt,.xlsx,.xls,.csv"
+                                           class="form-control d-inline-block" style="max-width: 400px;" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload me-1"></i> Upload
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="db-info-footer">
+    <div class="container-fluid px-4">
+        <div class="d-flex justify-content-center align-items-center gap-4">
+            <span><i class="bi bi-database-fill-check me-2 footer-icon"></i><strong>@dbInfo.DatabaseType</strong></span>
+            <span class="text-muted">|</span>
+            <span><i class="bi bi-shield-lock-fill me-2 footer-icon"></i>@dbInfo.SecretName</span>
+            <span class="text-muted">|</span>
+            <span><i class="bi bi-hdd-network-fill me-2 footer-icon"></i>@dbInfo.HostAddress</span>
+        </div>
+    </div>
+</div>
+
+@* Summary Modals *@
+@foreach (var doc in documents.Where(d => !string.IsNullOrEmpty(d.Summary)))
+{
+    <div class="modal fade" id="summaryModal-@doc.Id.ToString("N")" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">@doc.FileName</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@doc.Summary</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Delete Modals *@
+@foreach (var doc in documents)
+{
+    <div class="modal fade" id="deleteModal-@doc.Id.ToString("N")" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">Delete?</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>@doc.FileName</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    @using (Html.BeginForm("Delete", "Home", new { id = doc.Id }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    public static string GetFileIcon(string ext)
+    {
+        if (string.IsNullOrEmpty(ext)) return "bi-file-earmark-fill";
+        switch (ext.ToLower())
+        {
+            case ".pdf": return "bi-file-pdf-fill text-danger";
+            case ".doc":
+            case ".docx": return "bi-file-word-fill text-primary";
+            case ".xls":
+            case ".xlsx":
+            case ".csv": return "bi-file-excel-fill text-success";
+            case ".txt": return "bi-file-text-fill";
+            default: return "bi-file-earmark-fill";
+        }
+    }
+
+    public static string GetStatusBadge(DocumentStatus status)
+    {
+        switch (status)
+        {
+            case DocumentStatus.Processed:
+                return "<span class=\"badge bg-success\" style=\"padding: 0.5rem 0.75rem;\"><i class=\"bi bi-check-circle-fill status-badge-icon\"></i></span>";
+            case DocumentStatus.Processing:
+                return "<span class=\"badge bg-warning\" style=\"padding: 0.5rem 0.75rem;\"><i class=\"bi bi-hourglass-split status-badge-icon\"></i></span>";
+            case DocumentStatus.Failed:
+                return "<span class=\"badge bg-danger\" style=\"padding: 0.5rem 0.75rem;\"><i class=\"bi bi-x-circle-fill status-badge-icon\"></i></span>";
+            default:
+                return "<span class=\"badge bg-secondary\" style=\"padding: 0.5rem 0.75rem;\"><i class=\"bi bi-clock-fill status-badge-icon\"></i></span>";
+        }
+    }
+}

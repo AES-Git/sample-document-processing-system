@@ -1,41 +1,57 @@
-using System.Text.Json;
+using System;
+using System.Threading.Tasks;
 using Amazon;
 using Amazon.SecretsManager;
 using Amazon.SecretsManager.Model;
+using Newtonsoft.Json.Linq;
 
-namespace DocumentProcessor.Web.Services;
-
-public class SecretsService
+namespace DocumentProcessor.Web.Services
 {
-    private readonly IAmazonSecretsManager _sm = new AmazonSecretsManagerClient(RegionEndpoint.USEast1);
-
-    public async Task<string> GetSecretAsync(string secretName)
+    public class SecretsService
     {
-        try
+        private readonly IAmazonSecretsManager _sm;
+
+        public SecretsService()
         {
-            var response = await _sm.GetSecretValueAsync(new GetSecretValueRequest { SecretId = secretName });
-            return response.SecretString;
+            _sm = new AmazonSecretsManagerClient(RegionEndpoint.USEast1);
         }
-        catch (Exception)
+
+        public async Task<string> GetSecretAsync(string secretName)
         {
-            throw new Exception($"Secret not found: {secretName}");
+            try
+            {
+                var response = await _sm.GetSecretValueAsync(new GetSecretValueRequest { SecretId = secretName });
+                return response.SecretString;
+            }
+            catch (Exception)
+            {
+                throw new Exception("Secret not found: " + secretName);
+            }
         }
-    }
 
-    public async Task<string> GetSecretByDescriptionPrefixAsync(string prefix)
-    {
-        var list = await _sm.ListSecretsAsync(new ListSecretsRequest());
-        foreach (var s in list.SecretList)
-            if (!string.IsNullOrEmpty(s.Description) && s.Description.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return (await _sm.GetSecretValueAsync(new GetSecretValueRequest { SecretId = s.ARN })).SecretString;
-        throw new Exception($"Secret not found: {prefix}");
-    }
+        public async Task<string> GetSecretByDescriptionPrefixAsync(string prefix)
+        {
+            var list = await _sm.ListSecretsAsync(new ListSecretsRequest());
+            foreach (var s in list.SecretList)
+            {
+                if (!string.IsNullOrEmpty(s.Description) && s.Description.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    var response = await _sm.GetSecretValueAsync(new GetSecretValueRequest { SecretId = s.ARN });
+                    return response.SecretString;
+                }
+            }
+            throw new Exception("Secret not found: " + prefix);
+        }
 
-    public string GetFieldFromSecret(string secretJson, string fieldName)
-    {
-        using var doc = JsonDocument.Parse(secretJson);
-        if (doc.RootElement.TryGetProperty(fieldName, out var val))
-            return val.ValueKind == JsonValueKind.String ? val.GetString() ?? "" : val.ValueKind == JsonValueKind.Number ? val.GetInt32().ToString() : val.ToString();
-        throw new Exception($"Field not found: {fieldName}");
+        public string GetFieldFromSecret(string secretJson, string fieldName)
+        {
+            var obj = JObject.Parse(secretJson);
+            var token = obj[fieldName];
+            if (token != null)
+            {
+                return token.ToString();
+            }
+            throw new Exception("Field not found: " + fieldName);
+        }
     }
 }

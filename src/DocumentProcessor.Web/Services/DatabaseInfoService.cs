@@ -1,8 +1,16 @@
-namespace DocumentProcessor.Web.Services;
-
-public class DatabaseInfoService
+namespace DocumentProcessor.Web.Services
 {
-    public string DatabaseType { get; set; } = "Unknown";
-    public string SecretName { get; set; } = "None";
-    public string HostAddress { get; set; } = "Unknown";
+    public class DatabaseInfoService
+    {
+        public string DatabaseType { get; set; }
+        public string SecretName { get; set; }
+        public string HostAddress { get; set; }
+
+        public DatabaseInfoService()
+        {
+            DatabaseType = "Unknown";
+            SecretName = "None";
+            HostAddress = "Unknown";
+        }
+    }
 }
