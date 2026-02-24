@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -9,12 +7,29 @@ services:
       MSSQL_PID: "Developer"
     ports:
       - "1433:1433"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
     healthcheck:
       test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "DocProc@2024!" -C -Q "SELECT 1" || exit 1
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  sql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./sql:/sql
+    entrypoint: >
+      bash -c '
+        echo "Creating database and running init script..."
+        /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "DocProc@2024!" -C -Q "IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'"'"'DocumentProcessor'"'"') CREATE DATABASE [DocumentProcessor]"
+        /opt/mssql-tools18/bin/sqlcmd -S sqlserver -U sa -P "DocProc@2024!" -C -d DocumentProcessor -i /sql/init.sql
+        echo "Database initialization complete."
+      '
 
   web:
     build:
@@ -23,8 +38,8 @@ services:
     ports:
       - "8080:8080"
     depends_on:
-      sqlserver:
-        condition: service_healthy
+      sql-init:
+        condition: service_completed_successfully
     environment:
       DOCPROC_CONN: "Server=sqlserver,1433;Database=DocumentProcessor;User Id=sa;Password=DocProc@2024!;TrustServerCertificate=true;Encrypt=true"
     command: bash -c "xsp4 --port 8080 --address 0.0.0.0 --nonstop --verbose"
